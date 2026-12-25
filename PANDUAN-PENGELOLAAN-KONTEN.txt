@@ -1,0 +1,13 @@
+PANDUAN WEBSITE SMP AL KHER BEJI
+
+File utama:
+- index.html: isi halaman website
+- styles.css: desain dan tata letak
+- app.js: menu dan tahun otomatis
+- assets/: logo dan foto
+
+Untuk mengganti teks, buka index.html dengan editor teks. Untuk mengganti foto, letakkan foto baru di folder assets lalu sesuaikan nama file pada index.html.
+
+Sebelum publikasi final: konfirmasi alamat dan nomor kontak, pastikan izin penggunaan foto peserta didik, lengkapi sambutan resmi, lalu minta pemeriksaan dan persetujuan Ketua Yayasan.
+
+Website saat ini belum memiliki database, login, atau formulir pendaftaran yang menyimpan data.
