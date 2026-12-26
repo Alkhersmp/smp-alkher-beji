@@ -109,3 +109,15 @@ footer{background:#061f19;color:#fff;padding:25px 8vw;display:flex;align-items:c
 .data-source{margin-top:18px;color:var(--muted);font-size:13px;border-left:3px solid var(--gold);padding-left:14px}
 @media(max-width:850px){.data-stats{grid-template-columns:1fr 1fr}.data-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.data-card dl>div{grid-template-columns:1fr;gap:2px}}
+
+/* Presensi Guru */
+.presensi{background:#fff}
+.presensi-card{background:#f7f8f3;border:1px solid var(--line);border-radius:12px;padding:30px 32px;box-shadow:0 10px 28px rgba(10,45,34,.08)}
+.presensi-steps{list-style:none;counter-reset:presensi;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 8px;padding:0}
+.presensi-steps li{counter-increment:presensi;background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 22px 22px 66px;position:relative;color:var(--muted);font-size:14px;line-height:1.65}
+.presensi-steps li::before{content:counter(presensi);position:absolute;left:20px;top:20px;width:32px;height:32px;border-radius:50%;background:#f4e9c9;color:var(--green);font-weight:850;display:grid;place-items:center}
+.presensi-steps strong{display:block;color:var(--ink);margin-bottom:4px}
+.presensi-button{margin-top:18px}
+.presensi-note{margin:16px 0 0;color:var(--muted);font-size:13px;border-left:3px solid var(--gold);padding-left:14px}
+.presensi-note strong{color:var(--green)}
+@media(max-width:850px){.presensi-steps{grid-template-columns:1fr}.presensi-card{padding:24px 22px}}
