@@ -47,3 +47,14 @@ footer{background:#061f19;color:#fff;padding:25px 8vw;display:flex;align-items:c
 .hero-dot{width:10px;height:10px;border:1px solid #fff;border-radius:50%;padding:0;background:transparent;cursor:pointer}
 .hero-dot.active{background:var(--gold);border-color:var(--gold);transform:scale(1.2)}
 @media(max-width:850px){.hero{min-height:590px;padding:75px 7vw 80px}.hero-slide img{object-position:center}.hero-shade{background:linear-gradient(90deg,rgba(4,35,27,.86),rgba(5,42,31,.46)),linear-gradient(0deg,rgba(4,30,24,.5),transparent 55%)}.hero-slide figcaption{right:7vw;bottom:25px;max-width:58%;text-align:right;font-size:10px}.hero-dots{left:7vw;bottom:27px}}
+
+/* Sambutan Kepala Sekolah */
+.sambutan{background:#fff}
+.sambutan-grid{display:grid;grid-template-columns:.85fr 1.35fr;gap:50px;align-items:start;margin-top:8px}
+.sambutan-heading{position:sticky;top:110px}
+.sambutan-quote{color:var(--muted);font-family:Georgia,serif;font-size:18px;line-height:1.7;border-left:3px solid var(--gold);padding-left:16px;margin-top:22px}
+.sambutan-body{max-width:760px;color:#40574d}
+.sambutan-body p{margin:0 0 17px}
+.sambutan-body p:first-child{font-size:18px;color:var(--green);font-weight:650}
+.sambutan-signature{margin-top:28px!important;color:var(--ink)}
+@media(max-width:850px){.sambutan-grid{grid-template-columns:1fr;gap:18px}.sambutan-heading{position:static}}
