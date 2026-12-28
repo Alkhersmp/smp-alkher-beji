@@ -66,6 +66,10 @@
   .notif-isi{margin-top:16px;font-size:17px;line-height:1.75;color:#fdf8ec}
   .notif-motivasi{margin-top:18px;padding:16px;border:1px solid #d4af37;border-radius:14px;background:rgba(212,175,55,.14);font-size:16px;line-height:1.75;color:#fff7dd}
   .notif-doa{margin-top:14px;font-size:16px;line-height:1.75;color:#dcefe2;font-style:italic}
+  .foto-guru{display:none;width:150px;height:180px;object-fit:cover;border-radius:16px;border:3px solid #d4af37;margin:16px auto 4px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .foto-guru.tampil{display:block}
+  .nama-foto{display:none;text-align:center;font-size:16px;font-weight:bold;color:#f3d97b;margin-top:8px}
+  .nama-foto.tampil{display:block}
 </style>
 </head>
 <body>
@@ -132,6 +136,8 @@
           <option value="M. Tafsir Hadi, S.Pd">M. Tafsir Hadi, S.Pd</option>
           <option value="Sirojuddin Hanip MPd">Sirojuddin Hanip MPd</option>
         </select>
+        <img class="foto-guru" id="foto-guru" alt="Foto guru terpilih">
+        <p class="nama-foto" id="nama-foto"></p>
         <label for="pin">PIN Guru <span class="wajib">*</span></label>
         <input id="pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN pribadi guru">
         <div class="dua">
@@ -162,6 +168,7 @@
 
     <!-- Layar notifikasi -->
     <section id="layar-notifikasi" class="layar">
+      <img class="foto-guru" id="notif-foto" alt="Foto guru">
       <p class="notif-ikon" id="notif-ikon">✅</p>
       <h2 class="notif-judul" id="notif-judul">Tepat Waktu</h2>
       <p class="ornamen">✦ ◆ ✦</p>
@@ -285,10 +292,52 @@
   });
   document.getElementById('tombol-selesai').addEventListener('click', function(){
     document.getElementById('form-presensi').reset();
+    fotoEl.removeAttribute('src'); fotoEl.classList.remove('tampil');
+    namaFotoEl.textContent = ''; namaFotoEl.classList.remove('tampil');
     document.getElementById('status-presensi').value = 'Hadir';
     document.getElementById('jenis').value = 'Masuk';
     tampilkan(layarAwal);
   });
+
+  var FOTO_GURU = {
+    'M. Uwais Al Qorni, S.H':'19Y3NVgz9CDcx4FBzOBLKA-h-DjoMLlFN',
+    'Nur Masyhuda, SPd':'1AOcMgXLye6A37S_Hvvcgacwxdvi9Bi37',
+    'H. Imron Rosyadi, S.TP':'1j99MP2NLFyPRP2EBahDv0hL4Q6MgBT66',
+    'Kharisma Hammami Rahman, S.SOS':'1ccMWsegBdi_Zhf9KLqlzwaQGgPej1Mj7',
+    'Nurul Maulidiya Muhtar, S.Si':'1DlII-Fna1xL8wE26BFNDhWmW9MZfJpEO',
+    'Lailatul Firdausy, S.Pd':'16F2OpOaxvSl53hadhpHXQ-swaNb200pU',
+    'Afiyatur Rosidah, S.Pd':'1XuYnotE0Zv4HAopc2o-YqGhxyJH7F8hS',
+    'Naili Rahmatika, S.Pd':'19iEslGVjvyfajsJAQP6aw9UE8VryTSLl',
+    'Ririn Wahyuni, S.Pd.I':'1c5vJfrjBe0e_QhHqiK6G7xqrDeHukERS',
+    'Faridatul Muktar, S.Pd':'165KeGx6SjR1hmiSLj6VWrhXAwxFY_XoB',
+    'Neneng Rahayu, S.Sos':'1tDWpSOdcT8HFuqZKEh-NrMtpEDffC62z',
+    'Sy. Ria Al Jufri, S.Pd':'1KstMBpfqa8d36ShS28l1RPKn1e3Gib0E',
+    'M. Tafsir Hadi, S.Pd':'1m45AwVGQDqfRdwwPaYZzhQx3MnZXvu8R',
+    'Sirojuddin Hanip MPd':'11TaDGdaR5yGu49lM-njHOR1xVKKfjTFW'
+  };
+  function urlFoto(nama){
+    var id = FOTO_GURU[nama];
+    return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w400' : '';
+  }
+  var namaEl = document.getElementById('nama');
+  var fotoEl = document.getElementById('foto-guru');
+  var namaFotoEl = document.getElementById('nama-foto');
+  namaEl.addEventListener('change', function(){
+    var url = urlFoto(namaEl.value);
+    if (url){
+      fotoEl.src = url;
+      fotoEl.alt = 'Foto ' + namaEl.value;
+      fotoEl.classList.add('tampil');
+      namaFotoEl.textContent = namaEl.value;
+      namaFotoEl.classList.add('tampil');
+    } else {
+      fotoEl.removeAttribute('src');
+      fotoEl.classList.remove('tampil');
+      namaFotoEl.textContent = '';
+      namaFotoEl.classList.remove('tampil');
+    }
+  });
+  fotoEl.addEventListener('error', function(){ fotoEl.classList.remove('tampil'); });
 
   var jenisEl = document.getElementById('jenis');
   var statusEl = document.getElementById('status-presensi');
@@ -345,6 +394,10 @@
       motivasi = '🌟 Tetap semangat, Bapak/Ibu Guru. Kesehatan adalah amanah, semoga segera pulih dan bisa kembali mengajar dengan badan yang segar dan hati yang gembira.';
       doa = '🤲 Ya Allah, Tuhan Pemelihara manusia, hilangkanlah penyakit Bapak/Ibu Guru, sembuhkanlah beliau, Engkaulah Maha Penyembuh, tidak ada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan rasa sakit. Aamiin.';
     }
+    var notifFoto = document.getElementById('notif-foto');
+    var url = urlFoto(nama);
+    if (url){ notifFoto.src = url; notifFoto.alt = 'Foto ' + nama; notifFoto.classList.add('tampil'); }
+    else { notifFoto.removeAttribute('src'); notifFoto.classList.remove('tampil'); }
     document.getElementById('notif-ikon').textContent = ikon;
     document.getElementById('notif-judul').textContent = judul;
     document.getElementById('notif-isi').textContent = isi;
