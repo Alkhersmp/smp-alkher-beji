@@ -55,6 +55,17 @@
   .status{margin-top:18px;font-size:16px;line-height:1.7;color:#fdf8ec;min-height:54px}
   .status.galat{color:#ffd9a8}
   h2{font-size:26px;color:#fff;margin-top:6px}
+  form{text-align:left;margin-top:20px}
+  label{display:block;margin:16px 0 7px;font-size:16px;font-weight:bold;color:#f3d97b}
+  select,input,textarea{width:100%;padding:14px;border-radius:12px;border:1.5px solid #d4af37;background:#fdf8ec;color:#123528;font-family:inherit;font-size:17px}
+  textarea{min-height:84px;resize:vertical}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .wajib{color:#ffb3a7}
+  .notif-ikon{font-size:68px;line-height:1.1}
+  .notif-judul{font-size:34px;color:#fff;margin-top:8px}
+  .notif-isi{margin-top:16px;font-size:17px;line-height:1.75;color:#fdf8ec}
+  .notif-motivasi{margin-top:18px;padding:16px;border:1px solid #d4af37;border-radius:14px;background:rgba(212,175,55,.14);font-size:16px;line-height:1.75;color:#fff7dd}
+  .notif-doa{margin-top:14px;font-size:16px;line-height:1.75;color:#dcefe2;font-style:italic}
 </style>
 </head>
 <body>
@@ -84,7 +95,7 @@
         <div class="garis-pindai"></div>
       </div>
       <p class="status" id="status">Menyiapkan kamera…</p>
-      <a class="tombol-cadangan" id="tombol-cadangan" href="https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/viewform">Tidak bisa memindai? Buka formulir langsung</a>
+      <button class="tombol-cadangan" id="tombol-cadangan" type="button">Tidak bisa memindai? Isi formulir langsung</button>
       <button class="tombol-cadangan" id="tombol-batal" type="button">← Kembali</button>
     </section>
 
@@ -94,7 +105,70 @@
       <h2>Barcode Terdeteksi</h2>
       <p class="ornamen">✦ ◆ ✦</p>
       <p class="status">Membuka formulir presensi…</p>
-      <a class="tombol" href="https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/viewform">📋 &nbsp;BUKA FORMULIR PRESENSI</a>
+      <button class="tombol" id="tombol-ke-formulir" type="button">📋 &nbsp;BUKA FORMULIR PRESENSI</button>
+    </section>
+
+    <!-- Layar formulir khusus -->
+    <section id="layar-formulir" class="layar">
+      <p class="yayasan">SMP Al Kher Beji</p>
+      <h2>Formulir Presensi Guru</h2>
+      <p class="ornamen">✦ ◆ ✦</p>
+      <form id="form-presensi">
+        <label for="nama">Nama Guru <span class="wajib">*</span></label>
+        <select id="nama" required>
+          <option value="">— Pilih nama guru —</option>
+          <option value="M. Uwais Al Qorni, S.H">M. Uwais Al Qorni, S.H</option>
+          <option value="Nur Masyhuda, SPd">Nur Masyhuda, SPd</option>
+          <option value="H. Imron Rosyadi, S.TP">H. Imron Rosyadi, S.TP</option>
+          <option value="Kharisma Hammami Rahman, S.SOS">Kharisma Hammami Rahman, S.SOS</option>
+          <option value="Nurul Maulidiya Muhtar, S.Si">Nurul Maulidiya Muhtar, S.Si</option>
+          <option value="Lailatul Firdausy, S.Pd">Lailatul Firdausy, S.Pd</option>
+          <option value="Afiyatur Rosidah, S.Pd">Afiyatur Rosidah, S.Pd</option>
+          <option value="Naili Rahmatika, S.Pd">Naili Rahmatika, S.Pd</option>
+          <option value="Ririn Wahyuni, S.Pd.I">Ririn Wahyuni, S.Pd.I</option>
+          <option value="Faridatul Muktar, S.Pd">Faridatul Muktar, S.Pd</option>
+          <option value="Neneng Rahayu, S.Sos">Neneng Rahayu, S.Sos</option>
+          <option value="Sy. Ria Al Jufri, S.Pd">Sy. Ria Al Jufri, S.Pd</option>
+          <option value="M. Tafsir Hadi, S.Pd">M. Tafsir Hadi, S.Pd</option>
+          <option value="Sirojuddin Hanip MPd">Sirojuddin Hanip MPd</option>
+        </select>
+        <label for="pin">PIN Guru <span class="wajib">*</span></label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN pribadi guru">
+        <div class="dua">
+          <div>
+            <label for="status-presensi">Status <span class="wajib">*</span></label>
+            <select id="status-presensi" required>
+              <option value="Hadir" selected>Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+          </div>
+          <div>
+            <label for="jenis">Jenis <span class="wajib">*</span></label>
+            <select id="jenis" required>
+              <option value="Masuk" selected>Masuk</option>
+              <option value="Pulang">Pulang</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+            </select>
+          </div>
+        </div>
+        <label for="keterangan">Keterangan</label>
+        <textarea id="keterangan" placeholder="Tulis keterangan bila perlu"></textarea>
+        <button class="tombol" id="tombol-kirim" type="submit">📋 &nbsp;KIRIM PRESENSI</button>
+        <p class="status" id="status-kirim"></p>
+      </form>
+      <button class="tombol-cadangan" id="tombol-formulir-kembali" type="button">← Kembali</button>
+    </section>
+
+    <!-- Layar notifikasi -->
+    <section id="layar-notifikasi" class="layar">
+      <p class="notif-ikon" id="notif-ikon">✅</p>
+      <h2 class="notif-judul" id="notif-judul">Tepat Waktu</h2>
+      <p class="ornamen">✦ ◆ ✦</p>
+      <p class="notif-isi" id="notif-isi"></p>
+      <p class="notif-motivasi" id="notif-motivasi"></p>
+      <p class="notif-doa" id="notif-doa"></p>
+      <button class="tombol" id="tombol-selesai" type="button">SELESAI</button>
     </section>
   </main>
 
@@ -105,13 +179,15 @@
   var layarAwal = document.getElementById('layar-awal');
   var layarPindai = document.getElementById('layar-pindai');
   var layarBerhasil = document.getElementById('layar-berhasil');
+  var layarFormulir = document.getElementById('layar-formulir');
+  var layarNotifikasi = document.getElementById('layar-notifikasi');
   var video = document.getElementById('kamera');
   var status = document.getElementById('status');
   var aliran = null, memindai = false, detektor = null;
   var kanvas = document.createElement('canvas');
 
   function tampilkan(layar){
-    [layarAwal, layarPindai, layarBerhasil].forEach(function(l){ l.classList.remove('aktif'); });
+    [layarAwal, layarPindai, layarBerhasil, layarFormulir, layarNotifikasi].forEach(function(l){ l.classList.remove('aktif'); });
     layar.classList.add('aktif');
   }
   function berhentiKamera(){
@@ -132,7 +208,7 @@
   function berhasil(){
     berhentiKamera();
     tampilkan(layarBerhasil);
-    setTimeout(function(){ window.location.href = FORM_URL; }, 900);
+    setTimeout(function(){ tampilkan(layarFormulir); }, 900);
   }
   function tanganiHasil(teks){
     if (!memindai) return;
@@ -195,6 +271,130 @@
   document.getElementById('tombol-batal').addEventListener('click', function(){
     berhentiKamera();
     tampilkan(layarAwal);
+  });
+
+  document.getElementById('tombol-cadangan').addEventListener('click', function(){
+    berhentiKamera();
+    tampilkan(layarFormulir);
+  });
+  document.getElementById('tombol-ke-formulir').addEventListener('click', function(){
+    tampilkan(layarFormulir);
+  });
+  document.getElementById('tombol-formulir-kembali').addEventListener('click', function(){
+    tampilkan(layarAwal);
+  });
+  document.getElementById('tombol-selesai').addEventListener('click', function(){
+    document.getElementById('form-presensi').reset();
+    document.getElementById('status-presensi').value = 'Hadir';
+    document.getElementById('jenis').value = 'Masuk';
+    tampilkan(layarAwal);
+  });
+
+  var jenisEl = document.getElementById('jenis');
+  var statusEl = document.getElementById('status-presensi');
+  jenisEl.addEventListener('change', function(){
+    statusEl.value = (jenisEl.value === 'Izin' || jenisEl.value === 'Sakit') ? 'Tidak Hadir' : 'Hadir';
+  });
+  statusEl.addEventListener('change', function(){
+    if (statusEl.value === 'Hadir' && (jenisEl.value === 'Izin' || jenisEl.value === 'Sakit')) jenisEl.value = 'Masuk';
+    if (statusEl.value === 'Tidak Hadir' && (jenisEl.value === 'Masuk' || jenisEl.value === 'Pulang')) jenisEl.value = 'Izin';
+  });
+
+  function jamJakarta(){
+    var bagian = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
+    var jam = 0, menit = 0;
+    bagian.forEach(function(b){
+      if (b.type === 'hour') jam = parseInt(b.value, 10);
+      if (b.type === 'minute') menit = parseInt(b.value, 10);
+    });
+    return {jam:jam, menit:menit, total:jam*60+menit,
+      teks:String(jam).padStart(2,'0') + '.' + String(menit).padStart(2,'0')};
+  }
+
+  function tampilkanNotifikasi(nama, jenis){
+    var waktu = jamJakarta();
+    var ikon = '✅', judul = '', isi = '', motivasi = '', doa = '';
+    if (jenis === 'Masuk' && waktu.total <= 10*60+50){
+      ikon = '✅'; judul = 'Tepat Waktu';
+      isi = 'Alhamdulillah, presensi masuk ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB. Terima kasih sudah datang tepat waktu.';
+      motivasi = '🌟 Semangat mengajar, Bapak/Ibu Guru! Kehadiran tepat waktu adalah teladan terbaik bagi peserta didik. Semoga setiap ilmu yang diajarkan hari ini menjadi amal jariyah yang terus mengalir.';
+      doa = '🤲 Ya Allah, berkahilah ilmu dan pengabdian Bapak/Ibu Guru hari ini, lapangkan rezekinya, sehatkan badannya, dan jadikan setiap langkahnya bernilai pahala. Aamiin.';
+    } else if (jenis === 'Masuk'){
+      ikon = '⏰'; judul = 'Terlambat';
+      isi = 'Presensi masuk ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB, melewati jam masuk 10.50. Tetap semangat, semoga besok bisa hadir lebih awal nggih.';
+      motivasi = '🌟 Semangat mengajar, Bapak/Ibu Guru! Keterlambatan hari ini bukan penghalang untuk memberi yang terbaik di kelas. Jadikan hari ini awal untuk lebih disiplin dan tetap menjadi teladan bagi peserta didik.';
+      doa = '🤲 Ya Allah, mudahkanlah urusan Bapak/Ibu Guru, berkahilah waktu dan ilmunya, serta jadikan pengabdiannya hari ini tetap bernilai pahala di sisi-Mu. Aamiin.';
+    } else if (jenis === 'Pulang' && waktu.total >= 13*60){
+      ikon = '✅'; judul = 'Tepat Waktu';
+      isi = 'Alhamdulillah, presensi pulang ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB. Terima kasih atas pengabdian hari ini.';
+      motivasi = '🌟 Semangat mengajar dan terima kasih, Bapak/Ibu Guru! Semoga lelah hari ini terbayar dengan keberkahan dan peserta didik yang semakin berakhlak mulia.';
+      doa = '🤲 Ya Allah, terimalah pengabdian Bapak/Ibu Guru hari ini, sehatkan dan bahagiakan keluarganya, serta pertemukan kembali esok hari dalam keadaan penuh semangat. Aamiin.';
+    } else if (jenis === 'Pulang'){
+      ikon = '⏰'; judul = 'Pulang Awal';
+      isi = 'Presensi pulang ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB, sebelum jam pulang 13.00. Semoga urusannya dimudahkan nggih.';
+      motivasi = '🌟 Semangat mengajar, Bapak/Ibu Guru! Semoga segala urusan hari ini lancar dan esok bisa kembali mengabdi dengan penuh semangat untuk peserta didik.';
+      doa = '🤲 Ya Allah, mudahkanlah urusan Bapak/Ibu Guru, lindungi perjalanan pulangnya, dan berkahilah ilmu yang telah diajarkan hari ini. Aamiin.';
+    } else if (jenis === 'Izin'){
+      ikon = '💌'; judul = 'Izin Tercatat';
+      isi = 'Presensi izin ' + nama + ' sudah tercatat pukul ' + waktu.teks + ' WIB. Terima kasih sudah memberi kabar.';
+      motivasi = '🌟 Tetap semangat, Bapak/Ibu Guru! Semoga urusannya dimudahkan dan segera bisa kembali mengajar serta membersamai peserta didik dengan penuh keceriaan.';
+      doa = '🤲 Ya Allah, mudahkanlah segala urusan Bapak/Ibu Guru, jauhkan dari kesulitan, dan kembalikan beliau ke sekolah dalam keadaan sehat dan penuh semangat. Aamiin.';
+    } else if (jenis === 'Sakit'){
+      ikon = '🤲'; judul = 'Semoga Lekas Sembuh';
+      isi = 'Presensi sakit ' + nama + ' sudah tercatat pukul ' + waktu.teks + ' WIB. Istirahat yang cukup nggih, jangan dipaksakan.';
+      motivasi = '🌟 Tetap semangat, Bapak/Ibu Guru. Kesehatan adalah amanah, semoga segera pulih dan bisa kembali mengajar dengan badan yang segar dan hati yang gembira.';
+      doa = '🤲 Ya Allah, Tuhan Pemelihara manusia, hilangkanlah penyakit Bapak/Ibu Guru, sembuhkanlah beliau, Engkaulah Maha Penyembuh, tidak ada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan rasa sakit. Aamiin.';
+    }
+    document.getElementById('notif-ikon').textContent = ikon;
+    document.getElementById('notif-judul').textContent = judul;
+    document.getElementById('notif-isi').textContent = isi;
+    document.getElementById('notif-motivasi').textContent = motivasi;
+    document.getElementById('notif-doa').textContent = doa;
+    tampilkan(layarNotifikasi);
+  }
+
+  document.getElementById('form-presensi').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var nama = document.getElementById('nama').value;
+    var pin = document.getElementById('pin').value.trim();
+    var statusPresensi = statusEl.value;
+    var jenis = jenisEl.value;
+    var keterangan = document.getElementById('keterangan').value.trim();
+    var statusKirim = document.getElementById('status-kirim');
+    var tombolKirim = document.getElementById('tombol-kirim');
+    if (!nama || !pin){
+      statusKirim.textContent = 'Nama guru dan PIN wajib diisi nggih.';
+      statusKirim.classList.add('galat');
+      return;
+    }
+    tombolKirim.disabled = true;
+    tombolKirim.textContent = 'Mengirim…';
+    statusKirim.classList.remove('galat');
+    statusKirim.textContent = 'Mengirim presensi, mohon tunggu sebentar…';
+    var data = new URLSearchParams();
+    data.append('entry.1663407244', nama);
+    data.append('entry.100872807', pin);
+    data.append('entry.795161266', statusPresensi);
+    data.append('entry.683260661', jenis);
+    data.append('entry.1523685790', keterangan);
+    data.append('fvv', '1');
+    data.append('pageHistory', '0');
+    data.append('draftResponse', '[]');
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/formResponse', {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:data.toString()
+    }).then(function(){
+      tombolKirim.disabled = false;
+      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      statusKirim.textContent = '';
+      tampilkanNotifikasi(nama, jenis);
+    }).catch(function(){
+      tombolKirim.disabled = false;
+      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      statusKirim.innerHTML = 'Presensi belum terkirim, periksa internetnya lalu coba lagi. Atau buka <a href="' + FORM_URL + '" style="color:#f3d97b">formulir presensi langsung</a>.';
+      statusKirim.classList.add('galat');
+    });
   });
 })();
 </script>
