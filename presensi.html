@@ -84,7 +84,7 @@
       <p class="alamat">Jl. Kakap Nomor 27, Beji, Pasuruan</p>
       <p class="jam">Jam masuk 10.50 &nbsp;—&nbsp; Jam pulang 13.00</p>
       <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;ISI PRESENSI GURU</button>
-      <p class="catatan">Ketuk tombol di atas, izinkan kamera, lalu arahkan ke barcode/QR presensi. Setelah terdeteksi, Bapak/Ibu Guru langsung masuk ke formulir presensi.</p>
+      <p class="catatan">Ketuk tombol di atas, izinkan kamera, lalu arahkan ke barcode/QR presensi di kantor. Presensi hanya bisa diisi setelah barcode kantor terdeteksi.</p>
     </section>
 
     <!-- Layar 2: pemindai barcode/QR -->
@@ -99,7 +99,7 @@
         <div class="garis-pindai"></div>
       </div>
       <p class="status" id="status">Menyiapkan kamera…</p>
-      <button class="tombol-cadangan" id="tombol-cadangan" type="button">Tidak bisa memindai? Isi formulir langsung</button>
+      <button class="tombol-cadangan" id="tombol-coba-lagi" type="button" style="display:none">📷 Coba Lagi Izinkan Kamera</button>
       <button class="tombol-cadangan" id="tombol-batal" type="button">← Kembali</button>
     </section>
 
@@ -248,9 +248,10 @@
   function mulaiPindai(){
     tampilkan(layarPindai);
     status.classList.remove('galat');
+    document.getElementById('tombol-coba-lagi').style.display='none';
     status.textContent = 'Meminta izin kamera… ketuk Izinkan bila ditanya.';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      status.textContent = 'Kamera tidak tersedia di peramban ini. Silakan buka formulir langsung lewat tombol di bawah.';
+      status.innerHTML = 'Kamera tidak tersedia di peramban ini. Presensi wajib memindai barcode di kantor, silakan buka halaman ini dengan Chrome di HP lalu izinkan kamera.'; document.getElementById('tombol-coba-lagi').style.display='block';
       status.classList.add('galat');
       return;
     }
@@ -269,7 +270,7 @@
         putaranPindai();
       })
       .catch(function(){
-        status.textContent = 'Izin kamera ditolak atau kamera tidak bisa dibuka. Tidak apa-apa, silakan buka formulir presensi langsung lewat tombol di bawah.';
+        status.innerHTML = 'Izin kamera ditolak. Presensi wajib memindai barcode di kantor, jadi kamera harus diizinkan: ketuk ikon gembok/kamera di bilah alamat peramban, pilih Izin, aktifkan Kamera, lalu ketuk tombol Coba Lagi di bawah.'; document.getElementById('tombol-coba-lagi').style.display='block';
         status.classList.add('galat');
       });
   }
@@ -280,10 +281,7 @@
     tampilkan(layarAwal);
   });
 
-  document.getElementById('tombol-cadangan').addEventListener('click', function(){
-    berhentiKamera();
-    tampilkan(layarFormulir);
-  });
+  document.getElementById('tombol-coba-lagi').addEventListener('click', mulaiPindai);
   document.getElementById('tombol-ke-formulir').addEventListener('click', function(){
     tampilkan(layarFormulir);
   });
@@ -445,7 +443,7 @@
     }).catch(function(){
       tombolKirim.disabled = false;
       tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
-      statusKirim.innerHTML = 'Presensi belum terkirim, periksa internetnya lalu coba lagi. Atau buka <a href="' + FORM_URL + '" style="color:#f3d97b">formulir presensi langsung</a>.';
+      statusKirim.textContent = 'Presensi belum terkirim, periksa internetnya lalu ketuk KIRIM PRESENSI lagi.';
       statusKirim.classList.add('galat');
     });
   });
