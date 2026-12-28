@@ -27,48 +27,174 @@
     box-shadow:0 24px 60px rgba(0,0,0,.45);
     position:relative;overflow:hidden;
   }
-  .card::before,.card::after{
-    content:"✦";position:absolute;color:#d4af37;font-size:22px;opacity:.9;
-  }
+  .card::before,.card::after{content:"✦";position:absolute;color:#d4af37;font-size:22px;opacity:.9}
   .card::before{top:12px;left:16px}
   .card::after{top:12px;right:16px}
-  .logo{
-    width:132px;height:132px;object-fit:cover;border-radius:50%;
-    border:3px solid #d4af37;background:#fff;
-    box-shadow:0 10px 28px rgba(0,0,0,.4);
-  }
+  .logo{width:132px;height:132px;object-fit:cover;border-radius:50%;border:3px solid #d4af37;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.4)}
   .yayasan{margin-top:18px;font-size:14px;letter-spacing:2.5px;text-transform:uppercase;color:#e9d48a}
   h1{margin-top:6px;font-size:34px;letter-spacing:1px;color:#ffffff}
   .presensi{margin-top:8px;font-size:22px;letter-spacing:6px;color:#d4af37;font-weight:bold}
   .ornamen{margin:20px auto 4px;color:#d4af37;font-size:18px;letter-spacing:10px}
   .alamat{font-size:15px;color:#dcefe2;line-height:1.6}
-  .jam{
-    display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;
-    border:1px solid #d4af37;color:#0b3d2e;background:linear-gradient(180deg,#f3d97b,#d4af37);
-    font-size:17px;font-weight:bold;
-  }
-  .tombol{
-    display:block;margin-top:28px;padding:20px 24px;border-radius:16px;
-    background:linear-gradient(180deg,#1d8a5f,#0e6b45);
-    border:2px solid #f3d97b;color:#ffffff;text-decoration:none;
-    font-size:22px;font-weight:bold;letter-spacing:.5px;
-    box-shadow:0 14px 32px rgba(0,0,0,.4);
-  }
+  .jam{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;border:1px solid #d4af37;color:#0b3d2e;background:linear-gradient(180deg,#f3d97b,#d4af37);font-size:17px;font-weight:bold}
+  .tombol{display:block;width:100%;margin-top:28px;padding:20px 24px;border-radius:16px;background:linear-gradient(180deg,#1d8a5f,#0e6b45);border:2px solid #f3d97b;color:#ffffff;text-decoration:none;font-family:inherit;font-size:22px;font-weight:bold;letter-spacing:.5px;box-shadow:0 14px 32px rgba(0,0,0,.4);cursor:pointer}
   .tombol:active{transform:scale(.98)}
+  .tombol-cadangan{display:block;width:100%;margin-top:14px;padding:15px 20px;border-radius:14px;background:transparent;border:1.5px solid #d4af37;color:#f3d97b;text-decoration:none;font-family:inherit;font-size:17px;font-weight:bold;cursor:pointer}
   .catatan{margin-top:18px;font-size:14px;line-height:1.7;color:#cfe6d8}
+  .layar{display:none}
+  .layar.aktif{display:block}
+  .bingkai-kamera{position:relative;margin-top:24px;border:3px solid #d4af37;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:1/1}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .garis-pindai{position:absolute;left:12%;right:12%;top:50%;height:3px;background:#f3d97b;box-shadow:0 0 14px #f3d97b;animation:naikturun 2s ease-in-out infinite alternate}
+  @keyframes naikturun{from{top:18%}to{top:82%}}
+  .sudut{position:absolute;width:44px;height:44px;border:5px solid #f3d97b}
+  .sudut.kiri-atas{top:10%;left:10%;border-right:none;border-bottom:none;border-radius:12px 0 0 0}
+  .sudut.kanan-atas{top:10%;right:10%;border-left:none;border-bottom:none;border-radius:0 12px 0 0}
+  .sudut.kiri-bawah{bottom:10%;left:10%;border-right:none;border-top:none;border-radius:0 0 0 12px}
+  .sudut.kanan-bawah{bottom:10%;right:10%;border-left:none;border-top:none;border-radius:0 0 12px 0}
+  .status{margin-top:18px;font-size:16px;line-height:1.7;color:#fdf8ec;min-height:54px}
+  .status.galat{color:#ffd9a8}
+  h2{font-size:26px;color:#fff;margin-top:6px}
 </style>
 </head>
 <body>
   <main class="card">
-    <img class="logo" src="logo-sekolah.jpeg" alt="Logo SMP Al Kher Beji">
-    <p class="yayasan">Yayasan Al Khoir Wal Barokah</p>
-    <h1>SMP AL KHER BEJI</h1>
-    <p class="presensi">PRESENSI GURU</p>
-    <p class="ornamen">✦ ◆ ✦</p>
-    <p class="alamat">Jl. Kakap Nomor 27, Beji, Pasuruan</p>
-    <p class="jam">Jam masuk 10.50 &nbsp;—&nbsp; Jam pulang 13.00</p>
-    <a class="tombol" href="https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/viewform">📋 &nbsp;ISI PRESENSI GURU</a>
-    <p class="catatan">Ketuk tombol di atas, lalu isi nama, PIN, dan status presensi Bapak/Ibu Guru. Halaman ini khusus untuk guru SMP Al Kher Beji.</p>
+    <!-- Layar 1: sampul -->
+    <section id="layar-awal" class="layar aktif">
+      <img class="logo" src="logo-sekolah.jpeg" alt="Logo SMP Al Kher Beji">
+      <p class="yayasan">Yayasan Al Khoir Wal Barokah</p>
+      <h1>SMP AL KHER BEJI</h1>
+      <p class="presensi">PRESENSI GURU</p>
+      <p class="ornamen">✦ ◆ ✦</p>
+      <p class="alamat">Jl. Kakap Nomor 27, Beji, Pasuruan</p>
+      <p class="jam">Jam masuk 10.50 &nbsp;—&nbsp; Jam pulang 13.00</p>
+      <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;ISI PRESENSI GURU</button>
+      <p class="catatan">Ketuk tombol di atas, izinkan kamera, lalu arahkan ke barcode/QR presensi. Setelah terdeteksi, Bapak/Ibu Guru langsung masuk ke formulir presensi.</p>
+    </section>
+
+    <!-- Layar 2: pemindai barcode/QR -->
+    <section id="layar-pindai" class="layar">
+      <p class="yayasan">SMP Al Kher Beji</p>
+      <h2>Pindai Barcode Presensi</h2>
+      <p class="ornamen">✦ ◆ ✦</p>
+      <div class="bingkai-kamera">
+        <video id="kamera" playsinline muted></video>
+        <div class="sudut kiri-atas"></div><div class="sudut kanan-atas"></div>
+        <div class="sudut kiri-bawah"></div><div class="sudut kanan-bawah"></div>
+        <div class="garis-pindai"></div>
+      </div>
+      <p class="status" id="status">Menyiapkan kamera…</p>
+      <a class="tombol-cadangan" id="tombol-cadangan" href="https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/viewform">Tidak bisa memindai? Buka formulir langsung</a>
+      <button class="tombol-cadangan" id="tombol-batal" type="button">← Kembali</button>
+    </section>
+
+    <!-- Layar 3: terdeteksi, menuju formulir -->
+    <section id="layar-berhasil" class="layar">
+      <p style="font-size:64px">✅</p>
+      <h2>Barcode Terdeteksi</h2>
+      <p class="ornamen">✦ ◆ ✦</p>
+      <p class="status">Membuka formulir presensi…</p>
+      <a class="tombol" href="https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/viewform">📋 &nbsp;BUKA FORMULIR PRESENSI</a>
+    </section>
   </main>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+(function(){
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeT8Rm0HpM6l6eUCMqC1Phm2fC8mAq4g5FzVOn17Y3h9JDLiw/viewform";
+  var layarAwal = document.getElementById('layar-awal');
+  var layarPindai = document.getElementById('layar-pindai');
+  var layarBerhasil = document.getElementById('layar-berhasil');
+  var video = document.getElementById('kamera');
+  var status = document.getElementById('status');
+  var aliran = null, memindai = false, detektor = null;
+  var kanvas = document.createElement('canvas');
+
+  function tampilkan(layar){
+    [layarAwal, layarPindai, layarBerhasil].forEach(function(l){ l.classList.remove('aktif'); });
+    layar.classList.add('aktif');
+  }
+  function berhentiKamera(){
+    memindai = false;
+    if (aliran){ aliran.getTracks().forEach(function(t){ t.stop(); }); aliran = null; }
+    video.srcObject = null;
+  }
+  function qrPresensi(teks){
+    if (!teks) return false;
+    var t = teks.trim();
+    return t === FORM_URL ||
+      t.indexOf('docs.google.com/forms') !== -1 ||
+      t.indexOf('forms.gle') !== -1 ||
+      t.indexOf('presensi') !== -1;
+  }
+  function berhasil(){
+    berhentiKamera();
+    tampilkan(layarBerhasil);
+    setTimeout(function(){ window.location.href = FORM_URL; }, 900);
+  }
+  function tanganiHasil(teks){
+    if (!memindai) return;
+    if (qrPresensi(teks)){ berhasil(); }
+    else {
+      status.textContent = 'Barcode itu bukan barcode presensi. Arahkan kamera ke barcode presensi guru nggih.';
+      status.classList.add('galat');
+    }
+  }
+  function putaranPindai(){
+    if (!memindai) return;
+    var janji = null;
+    if (detektor){
+      janji = detektor.detect(video).then(function(hasil){
+        if (hasil && hasil.length) tanganiHasil(hasil[0].rawValue);
+      }).catch(function(){});
+    } else if (window.jsQR && video.videoWidth){
+      kanvas.width = video.videoWidth; kanvas.height = video.videoHeight;
+      var ctx = kanvas.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(video, 0, 0, kanvas.width, kanvas.height);
+      var gambar = ctx.getImageData(0, 0, kanvas.width, kanvas.height);
+      var kode = window.jsQR(gambar.data, gambar.width, gambar.height);
+      if (kode) tanganiHasil(kode.data);
+      janji = Promise.resolve();
+    } else {
+      janji = Promise.resolve();
+    }
+    janji.then(function(){ if (memindai) setTimeout(putaranPindai, 250); });
+  }
+  function mulaiPindai(){
+    tampilkan(layarPindai);
+    status.classList.remove('galat');
+    status.textContent = 'Meminta izin kamera… ketuk Izinkan bila ditanya.';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      status.textContent = 'Kamera tidak tersedia di peramban ini. Silakan buka formulir langsung lewat tombol di bawah.';
+      status.classList.add('galat');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false})
+      .then(function(stream){
+        aliran = stream;
+        video.srcObject = stream;
+        return video.play();
+      })
+      .then(function(){
+        status.textContent = 'Arahkan kamera ke barcode/QR presensi guru.';
+        if ('BarcodeDetector' in window){
+          try { detektor = new BarcodeDetector({formats:['qr_code']}); } catch(e){ detektor = null; }
+        }
+        memindai = true;
+        putaranPindai();
+      })
+      .catch(function(){
+        status.textContent = 'Izin kamera ditolak atau kamera tidak bisa dibuka. Tidak apa-apa, silakan buka formulir presensi langsung lewat tombol di bawah.';
+        status.classList.add('galat');
+      });
+  }
+
+  document.getElementById('tombol-mulai').addEventListener('click', mulaiPindai);
+  document.getElementById('tombol-batal').addEventListener('click', function(){
+    berhentiKamera();
+    tampilkan(layarAwal);
+  });
+})();
+</script>
 </body>
 </html>
