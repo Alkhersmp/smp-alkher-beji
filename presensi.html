@@ -123,6 +123,8 @@
     if (!teks) return false;
     var t = teks.trim();
     return t === FORM_URL ||
+      t === 'https://alkhersmp.github.io/smp-alkher-beji/presensi.html?v=scan2' ||
+      t.indexOf('alkhersmp.github.io/smp-alkher-beji/presensi.html') !== -1 ||
       t.indexOf('docs.google.com/forms') !== -1 ||
       t.indexOf('forms.gle') !== -1 ||
       t.indexOf('presensi') !== -1;
