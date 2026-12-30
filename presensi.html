@@ -94,8 +94,9 @@
       <p class="ornamen">✦ ◆ ✦</p>
       <p class="alamat">Jl. Kakap Nomor 27, Beji, Pasuruan</p>
       <p class="jam">Jam masuk 10.50 &nbsp;—&nbsp; Jam pulang 13.00</p>
-      <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;ISI PRESENSI GURU</button>
-      <p class="catatan">Ketuk tombol di atas, izinkan kamera, lalu arahkan ke barcode/QR presensi di kantor. Presensi hanya bisa diisi setelah barcode kantor terdeteksi.</p>
+      <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;PRESENSI<br><span style="font-size:16px;font-weight:normal">Masuk / Pulang — wajib scan barcode kantor</span></button>
+      <button class="tombol-cadangan" id="tombol-absen" type="button" style="padding:20px 24px;font-size:22px">💌 &nbsp;ABSEN<br><span style="font-size:16px;font-weight:normal">Izin / Sakit — tanpa scan, tetap PIN pribadi</span></button>
+      <p class="catatan"><strong>PRESENSI</strong> untuk Masuk/Pulang: izinkan kamera, lalu arahkan ke barcode/QR presensi di kantor. <strong>ABSEN</strong> untuk Izin/Sakit: langsung isi formulir tanpa scan barcode. Keduanya tetap wajib PIN pribadi.</p>
       <p class="catatan">⏰ Bila sudah presensi masuk tapi belum check lock pulang, pengingat “Anda belum check lock pulang” muncul pukul 13.15 WIB. Agar notifikasi HP muncul, izinkan notifikasi dan biarkan halaman ini tetap terbuka nggih.</p>
     </section>
 
@@ -127,7 +128,7 @@
     <!-- Layar formulir khusus -->
     <section id="layar-formulir" class="layar">
       <p class="yayasan">SMP Al Kher Beji</p>
-      <h2>Formulir Presensi Guru</h2>
+      <h2 id="judul-formulir">Formulir Presensi Guru</h2>
       <p class="ornamen">✦ ◆ ✦</p>
       <form id="form-presensi">
         <label for="nama">Nama Guru <span class="wajib">*</span></label>
@@ -209,6 +210,30 @@
     [layarAwal, layarPindai, layarBerhasil, layarFormulir, layarNotifikasi].forEach(function(l){ l.classList.remove('aktif'); });
     layar.classList.add('aktif');
   }
+  var modeAktif = 'presensi';
+  function teksTombolKirim(){ return modeAktif === 'absen' ? '📋 &nbsp;KIRIM ABSEN' : '📋 &nbsp;KIRIM PRESENSI'; }
+  function aturMode(mode){
+    modeAktif = mode;
+    document.getElementById('judul-formulir').textContent = mode === 'absen' ? 'Formulir Absen Guru' : 'Formulir Presensi Guru';
+    var jenis = document.getElementById('jenis');
+    var statusP = document.getElementById('status-presensi');
+    Array.prototype.forEach.call(jenis.options, function(o){
+      var boleh = mode === 'absen' ? (o.value === 'Izin' || o.value === 'Sakit') : (o.value === 'Masuk' || o.value === 'Pulang');
+      o.disabled = !boleh;
+      o.hidden = !boleh;
+    });
+    jenis.value = mode === 'absen' ? 'Izin' : 'Masuk';
+    statusP.value = mode === 'absen' ? 'Tidak Hadir' : 'Hadir';
+    statusP.disabled = true;
+    var tombolKirim = document.getElementById('tombol-kirim');
+    tombolKirim.disabled = false;
+    tombolKirim.innerHTML = teksTombolKirim();
+    var statusKirim = document.getElementById('status-kirim');
+    statusKirim.textContent = mode === 'absen'
+      ? 'Absen Izin/Sakit tanpa scan barcode. Tetap masukkan PIN pribadi nggih.'
+      : '';
+    statusKirim.classList.remove('galat');
+  }
   function berhentiKamera(){
     memindai = false;
     if (aliran){ aliran.getTracks().forEach(function(t){ t.stop(); }); aliran = null; }
@@ -287,7 +312,15 @@
       });
   }
 
-  document.getElementById('tombol-mulai').addEventListener('click', mulaiPindai);
+  document.getElementById('tombol-mulai').addEventListener('click', function(){
+    aturMode('presensi');
+    mulaiPindai();
+  });
+  document.getElementById('tombol-absen').addEventListener('click', function(){
+    berhentiKamera();
+    aturMode('absen');
+    tampilkan(layarFormulir);
+  });
   document.getElementById('tombol-batal').addEventListener('click', function(){
     berhentiKamera();
     tampilkan(layarAwal);
@@ -304,8 +337,7 @@
     document.getElementById('form-presensi').reset();
     fotoEl.removeAttribute('src'); fotoEl.classList.remove('tampil');
     namaFotoEl.textContent = ''; namaFotoEl.classList.remove('tampil');
-    document.getElementById('status-presensi').value = 'Hadir';
-    document.getElementById('jenis').value = 'Masuk';
+    aturMode('presensi');
     tampilkan(layarAwal);
   });
 
@@ -418,11 +450,7 @@
   var jenisEl = document.getElementById('jenis');
   var statusEl = document.getElementById('status-presensi');
   jenisEl.addEventListener('change', function(){
-    statusEl.value = (jenisEl.value === 'Izin' || jenisEl.value === 'Sakit') ? 'Tidak Hadir' : 'Hadir';
-  });
-  statusEl.addEventListener('change', function(){
-    if (statusEl.value === 'Hadir' && (jenisEl.value === 'Izin' || jenisEl.value === 'Sakit')) jenisEl.value = 'Masuk';
-    if (statusEl.value === 'Tidak Hadir' && (jenisEl.value === 'Masuk' || jenisEl.value === 'Pulang')) jenisEl.value = 'Izin';
+    statusEl.value = modeAktif === 'absen' ? 'Tidak Hadir' : 'Hadir';
   });
 
   function jamJakarta(){
@@ -532,7 +560,7 @@
       statusKirim.classList.add('galat');
     } else {
       tombolKirim.disabled = false;
-      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      tombolKirim.innerHTML = teksTombolKirim();
       if (statusKirim.textContent.indexOf('Terkunci') !== -1){
         statusKirim.textContent = '';
         statusKirim.classList.remove('galat');
@@ -605,6 +633,17 @@
       statusKirim.classList.add('galat');
       return;
     }
+    if (modeAktif === 'presensi' && jenis !== 'Masuk' && jenis !== 'Pulang'){
+      statusKirim.textContent = 'Menu PRESENSI hanya untuk Masuk/Pulang dan wajib scan barcode kantor. Untuk Izin/Sakit gunakan tombol ABSEN nggih.';
+      statusKirim.classList.add('galat');
+      return;
+    }
+    if (modeAktif === 'absen' && jenis !== 'Izin' && jenis !== 'Sakit'){
+      statusKirim.textContent = 'Menu ABSEN hanya untuk Izin/Sakit. Untuk Masuk/Pulang gunakan tombol PRESENSI dan scan barcode kantor nggih.';
+      statusKirim.classList.add('galat');
+      return;
+    }
+    statusPresensi = modeAktif === 'absen' ? 'Tidak Hadir' : 'Hadir';
     if (jenis === 'Pulang' && jamPulangTerkunci(nama)){
       perbaruiKunciPulang();
       return;
@@ -616,7 +655,7 @@
     verifikasiPin(nama, pin).then(function(cocok){
     if (!cocok){
       tombolKirim.disabled = false;
-      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      tombolKirim.innerHTML = teksTombolKirim();
       statusKirim.textContent = 'PIN tidak cocok dengan nama guru yang dipilih. Presensi ditolak, periksa PIN pribadi sampeyan nggih.';
       statusKirim.classList.add('galat');
       return;
@@ -640,12 +679,12 @@
       if (jenis === 'Masuk'){ simpanMasuk(nama); mintaIzinNotifikasi(); }
       if (jenis === 'Pulang'){ simpanKunciPulang(nama); sembunyikanPengingatPulang(); }
       tombolKirim.disabled = false;
-      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      tombolKirim.innerHTML = teksTombolKirim();
       statusKirim.textContent = '';
       tampilkanNotifikasi(nama, jenis);
     }).catch(function(){
       tombolKirim.disabled = false;
-      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      tombolKirim.innerHTML = teksTombolKirim();
       statusKirim.textContent = 'Presensi belum terkirim, periksa internetnya lalu ketuk KIRIM PRESENSI lagi.';
       statusKirim.classList.add('galat');
     });
