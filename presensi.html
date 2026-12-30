@@ -94,9 +94,9 @@
       <p class="ornamen">✦ ◆ ✦</p>
       <p class="alamat">Jl. Kakap Nomor 27, Beji, Pasuruan</p>
       <p class="jam">Jam masuk 10.50 &nbsp;—&nbsp; Jam pulang 13.00</p>
-      <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;PRESENSI<br><span style="font-size:16px;font-weight:normal">Masuk / Pulang — wajib scan barcode kantor</span></button>
+      <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;PRESENSI<br><span style="font-size:16px;font-weight:normal">Masuk / Pulang — wajib scan barcode kantor + GPS</span></button>
       <button class="tombol-cadangan" id="tombol-absen" type="button" style="padding:20px 24px;font-size:22px">💌 &nbsp;ABSEN<br><span style="font-size:16px;font-weight:normal">Izin / Sakit — tanpa scan, tetap PIN pribadi</span></button>
-      <p class="catatan"><strong>PRESENSI</strong> untuk Masuk/Pulang: izinkan kamera, lalu arahkan ke barcode/QR presensi di kantor. <strong>ABSEN</strong> untuk Izin/Sakit: langsung isi formulir tanpa scan barcode. Keduanya tetap wajib PIN pribadi.</p>
+      <p class="catatan"><strong>PRESENSI</strong> untuk Masuk/Pulang: izinkan kamera dan lokasi/GPS, lalu arahkan ke barcode/QR presensi di kantor. Koordinat GPS dan perkiraan jarak dari sekolah dicatat di keterangan. <strong>ABSEN</strong> untuk Izin/Sakit: langsung isi formulir tanpa scan barcode dan tanpa GPS wajib. Keduanya tetap wajib PIN pribadi.</p>
       <p class="catatan">⏰ Bila sudah presensi masuk tapi belum check lock pulang, pengingat “Anda belum check lock pulang” muncul pukul 13.15 WIB. Agar notifikasi HP muncul, izinkan notifikasi dan biarkan halaman ini tetap terbuka nggih.</p>
     </section>
 
@@ -171,6 +171,7 @@
             </select>
           </div>
         </div>
+        <p class="status" id="status-gps"></p>
         <label for="keterangan">Keterangan</label>
         <textarea id="keterangan" placeholder="Tulis keterangan bila perlu"></textarea>
         <button class="tombol" id="tombol-kirim" type="submit">📋 &nbsp;KIRIM PRESENSI</button>
@@ -204,6 +205,8 @@
   var video = document.getElementById('kamera');
   var status = document.getElementById('status');
   var aliran = null, memindai = false, detektor = null;
+  var gpsPresensi = null, gpsStatus = '';
+  var SEKOLAH_LAT = -7.58975, SEKOLAH_LON = 112.78384; // titik acuan Jl. Kakap, Glanggang, Beji (perkiraan)
   var kanvas = document.createElement('canvas');
 
   function tampilkan(layar){
@@ -233,6 +236,7 @@
       ? 'Absen Izin/Sakit tanpa scan barcode. Tetap masukkan PIN pribadi nggih.'
       : '';
     statusKirim.classList.remove('galat');
+    tampilStatusGps();
   }
   function berhentiKamera(){
     memindai = false;
@@ -282,7 +286,52 @@
     }
     janji.then(function(){ if (memindai) setTimeout(putaranPindai, 250); });
   }
+
+  function jarakMeter(lat1, lon1, lat2, lon2){
+    var R = 6371000, rad = Math.PI/180;
+    var dLat = (lat2-lat1)*rad, dLon = (lon2-lon1)*rad;
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return Math.round(2*R*Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+  }
+  function tampilStatusGps(){
+    var el = document.getElementById('status-gps');
+    if (!el) return;
+    if (modeAktif === 'absen'){ el.textContent = ''; return; }
+    el.textContent = gpsStatus;
+    el.classList.toggle('galat', !gpsPresensi && gpsStatus.indexOf('ditolak') !== -1);
+  }
+  function mintaGps(){
+    gpsPresensi = null;
+    if (!navigator.geolocation){
+      gpsStatus = '📍 GPS tidak tersedia di peramban ini; presensi tetap dicatat tanpa koordinat.';
+      tampilStatusGps(); return;
+    }
+    gpsStatus = '📍 Meminta izin lokasi/GPS… ketuk Izinkan bila ditanya.';
+    tampilStatusGps();
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      var akurasi = Math.round(pos.coords.accuracy || 0);
+      var jarak = jarakMeter(lat, lon, SEKOLAH_LAT, SEKOLAH_LON);
+      gpsPresensi = {lat:lat, lon:lon, akurasi:akurasi, jarak:jarak};
+      gpsStatus = '📍 GPS tercatat: ' + lat.toFixed(6) + ', ' + lon.toFixed(6) + ' (±' + akurasi + ' m), jarak ±' + jarak + ' m dari sekolah.';
+      tampilStatusGps();
+    }, function(err){
+      gpsPresensi = null;
+      gpsStatus = '📍 Izin lokasi/GPS ditolak atau tidak terbaca; presensi tetap dicatat dengan catatan GPS tidak tersedia. Aktifkan lokasi HP agar koordinat tercatat nggih.';
+      tampilStatusGps();
+    }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+  }
+  function teksGps(){
+    if (modeAktif === 'absen') return '';
+    if (gpsPresensi){
+      return '[GPS: ' + gpsPresensi.lat.toFixed(6) + ',' + gpsPresensi.lon.toFixed(6) +
+        ' ±' + gpsPresensi.akurasi + 'm; jarak ±' + gpsPresensi.jarak + 'm dari sekolah; https://www.google.com/maps?q=' +
+        gpsPresensi.lat.toFixed(6) + ',' + gpsPresensi.lon.toFixed(6) + ']';
+    }
+    return '[GPS: tidak tersedia/ditolak]';
+  }
   function mulaiPindai(){
+    mintaGps();
     tampilkan(layarPindai);
     status.classList.remove('galat');
     document.getElementById('tombol-coba-lagi').style.display='none';
@@ -644,6 +693,8 @@
       return;
     }
     statusPresensi = modeAktif === 'absen' ? 'Tidak Hadir' : 'Hadir';
+    var gpsTeks = teksGps();
+    if (gpsTeks) keterangan = keterangan ? keterangan + ' ' + gpsTeks : gpsTeks;
     if (jenis === 'Pulang' && jamPulangTerkunci(nama)){
       perbaruiKunciPulang();
       return;
