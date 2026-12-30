@@ -39,6 +39,7 @@
   .jam{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;border:1px solid #d4af37;color:#0b3d2e;background:linear-gradient(180deg,#f3d97b,#d4af37);font-size:17px;font-weight:bold}
   .tombol{display:block;width:100%;margin-top:28px;padding:20px 24px;border-radius:16px;background:linear-gradient(180deg,#1d8a5f,#0e6b45);border:2px solid #f3d97b;color:#ffffff;text-decoration:none;font-family:inherit;font-size:22px;font-weight:bold;letter-spacing:.5px;box-shadow:0 14px 32px rgba(0,0,0,.4);cursor:pointer}
   .tombol:active{transform:scale(.98)}
+  .tombol:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}
   .tombol-cadangan{display:block;width:100%;margin-top:14px;padding:15px 20px;border-radius:14px;background:transparent;border:1.5px solid #d4af37;color:#f3d97b;text-decoration:none;font-family:inherit;font-size:17px;font-weight:bold;cursor:pointer}
   .catatan{margin-top:18px;font-size:14px;line-height:1.7;color:#cfe6d8}
   .layar{display:none}
@@ -424,6 +425,43 @@
       teks:String(jam).padStart(2,'0') + '.' + String(menit).padStart(2,'0')};
   }
 
+
+  function tanggalJakarta(){
+    var bagian = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+    var t = {};
+    bagian.forEach(function(b){ t[b.type] = b.value; });
+    return t.year + '-' + t.month + '-' + t.day;
+  }
+  function kunciPulangKey(nama){ return 'presensi-pulang-terkunci:' + tanggalJakarta() + ':' + nama; }
+  function jamPulangTerkunci(nama){
+    if (!nama) return '';
+    try { return localStorage.getItem(kunciPulangKey(nama)) || ''; } catch(e){ return ''; }
+  }
+  function simpanKunciPulang(nama){
+    try { localStorage.setItem(kunciPulangKey(nama), jamJakarta().teks); } catch(e){}
+  }
+  function perbaruiKunciPulang(){
+    var tombolKirim = document.getElementById('tombol-kirim');
+    var statusKirim = document.getElementById('status-kirim');
+    var nama = namaEl.value;
+    var jam = (jenisEl.value === 'Pulang') ? jamPulangTerkunci(nama) : '';
+    if (jam){
+      tombolKirim.disabled = true;
+      tombolKirim.innerHTML = '🔒 &nbsp;PRESENSI PULANG TERKUNCI';
+      statusKirim.textContent = '🔒 Presensi pulang ' + nama + ' sudah tercatat hari ini pukul ' + jam + ' WIB. Terkunci, tidak bisa presensi pulang lagi hari ini nggih.';
+      statusKirim.classList.add('galat');
+    } else {
+      tombolKirim.disabled = false;
+      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      if (statusKirim.textContent.indexOf('Terkunci') !== -1){
+        statusKirim.textContent = '';
+        statusKirim.classList.remove('galat');
+      }
+    }
+  }
+  namaEl.addEventListener('change', perbaruiKunciPulang);
+  jenisEl.addEventListener('change', perbaruiKunciPulang);
+
   function tampilkanNotifikasi(nama, jenis){
     var waktu = jamJakarta();
     var ikon = '✅', judul = '', isi = '', motivasi = '', doa = '';
@@ -439,12 +477,12 @@
       doa = '🤲 Ya Allah, mudahkanlah urusan Bapak/Ibu Guru, berkahilah waktu dan ilmunya, serta jadikan pengabdiannya hari ini tetap bernilai pahala di sisi-Mu. Aamiin.';
     } else if (jenis === 'Pulang' && waktu.total >= 13*60){
       ikon = '✅'; judul = 'Tepat Waktu';
-      isi = 'Alhamdulillah, presensi pulang ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB. Terima kasih atas pengabdian hari ini.';
+      isi = 'Alhamdulillah, presensi pulang ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB. Terima kasih atas pengabdian hari ini. Presensi pulang hari ini terkunci 🔒';
       motivasi = '🌟 Semangat mengajar dan terima kasih, Bapak/Ibu Guru! Semoga lelah hari ini terbayar dengan keberkahan dan peserta didik yang semakin berakhlak mulia.';
       doa = '🤲 Ya Allah, terimalah pengabdian Bapak/Ibu Guru hari ini, sehatkan dan bahagiakan keluarganya, serta pertemukan kembali esok hari dalam keadaan penuh semangat. Aamiin.';
     } else if (jenis === 'Pulang'){
       ikon = '⏰'; judul = 'Pulang Awal';
-      isi = 'Presensi pulang ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB, sebelum jam pulang 13.00. Semoga urusannya dimudahkan nggih.';
+      isi = 'Presensi pulang ' + nama + ' tercatat pukul ' + waktu.teks + ' WIB, sebelum jam pulang 13.00. Presensi pulang hari ini terkunci 🔒 Semoga urusannya dimudahkan nggih.';
       motivasi = '🌟 Semangat mengajar, Bapak/Ibu Guru! Semoga segala urusan hari ini lancar dan esok bisa kembali mengabdi dengan penuh semangat untuk peserta didik.';
       doa = '🤲 Ya Allah, mudahkanlah urusan Bapak/Ibu Guru, lindungi perjalanan pulangnya, dan berkahilah ilmu yang telah diajarkan hari ini. Aamiin.';
     } else if (jenis === 'Izin'){
@@ -484,6 +522,10 @@
       statusKirim.classList.add('galat');
       return;
     }
+    if (jenis === 'Pulang' && jamPulangTerkunci(nama)){
+      perbaruiKunciPulang();
+      return;
+    }
     tombolKirim.disabled = true;
     tombolKirim.textContent = 'Memeriksa PIN…';
     statusKirim.classList.remove('galat');
@@ -512,6 +554,7 @@
       headers:{'Content-Type':'application/x-www-form-urlencoded'},
       body:data.toString()
     }).then(function(){
+      if (jenis === 'Pulang') simpanKunciPulang(nama);
       tombolKirim.disabled = false;
       tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
       statusKirim.textContent = '';
