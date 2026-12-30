@@ -139,7 +139,7 @@
         <img class="foto-guru" id="foto-guru" alt="Foto guru terpilih">
         <p class="nama-foto" id="nama-foto"></p>
         <label for="pin">PIN Guru <span class="wajib">*</span></label>
-        <input id="pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN pribadi guru">
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN pribadi 6 digit" maxlength="6" pattern="[0-9]{6}">
         <div class="dua">
           <div>
             <label for="status-presensi">Status <span class="wajib">*</span></label>
@@ -337,6 +337,72 @@
   });
   fotoEl.addEventListener('error', function(){ fotoEl.classList.remove('tampil'); });
 
+  var PIN_GURU = {
+  "M. Uwais Al Qorni, S.H": {
+    "salt": "e4360cfdd1956a54b9f7106e3088cd80",
+    "hash": "5552cab01b8d6ab7633de3bf5cad52acd452a3f6c0ab6d49f81d4e045d9211aa"
+  },
+  "Nur Masyhuda, SPd": {
+    "salt": "afe3288186f3858ae0ae97c3c6805ace",
+    "hash": "811ab9917917359e6ede5b51c30334c4a2edb543cadc9a443ff29ab8725de0eb"
+  },
+  "H. Imron Rosyadi, S.TP": {
+    "salt": "c78f1aec53848f7044d4637dddc701a2",
+    "hash": "b713f27e90a1738d05d77829f275e9bbb5306f35b41b701aa865710942c3c1a3"
+  },
+  "Kharisma Hammami Rahman, S.SOS": {
+    "salt": "7392b63368008c6603f58c5577798b03",
+    "hash": "9da395f9759164c19bc42e00d80df9ffa9b1ce7045459efb153c293f4cdece39"
+  },
+  "Nurul Maulidiya Muhtar, S.Si": {
+    "salt": "bf27bab30134db1ae0854fd2e35af90d",
+    "hash": "65a16116c88ecdc444d3220476a791d71083bac57438010956c8c01a774d258b"
+  },
+  "Lailatul Firdausy, S.Pd": {
+    "salt": "524f105b7c3e583b8ba7127b48c6ae63",
+    "hash": "9a8b137351e6d106348e868386540baa68a57dd6d8031bf35ea259d658eb06ff"
+  },
+  "Afiyatur Rosidah, S.Pd": {
+    "salt": "2a941fa4f3962fdda968ccf6b5183411",
+    "hash": "b233edda48124bed17d07ab5cd45c38ed481aa4bf06f44da17546b906e8372bb"
+  },
+  "Naili Rahmatika, S.Pd": {
+    "salt": "5609c6a97e0b9b629465b90fec538414",
+    "hash": "60abfda3ae3d623eaf81409b7d10a42b3efd23ff84c984bc7ba0c927faca0463"
+  },
+  "Ririn Wahyuni, S.Pd.I": {
+    "salt": "7d7326769f321ea37527d5a6896b3db4",
+    "hash": "e422f81573bed236600d7c51ef46fe63a16a44a74e01132984c2c5fbc5cc3cf3"
+  },
+  "Faridatul Muktar, S.Pd": {
+    "salt": "332e2ead83dc66c027cb4b7fde9a45ce",
+    "hash": "67f140cf441f219b8a006972f8c25e0dd2ac9969f3778a7400c4611bacba71b5"
+  },
+  "Neneng Rahayu, S.Sos": {
+    "salt": "94fe858a643aa5a18edbdab6f385d35e",
+    "hash": "db73f19c9615e3303e84a1e211ce428cd0bd50b33ec90e46eef8e87ababa2e3b"
+  },
+  "Sy. Ria Al Jufri, S.Pd": {
+    "salt": "2e1dec6401493d57ef0f93771411cf59",
+    "hash": "792397e98b367423e59907027a275de76543fb7a65c11b2240d77484c2a62e7f"
+  },
+  "M. Tafsir Hadi, S.Pd": {
+    "salt": "4737e5906e4ca1604590ade6afe2e3b7",
+    "hash": "bd91b436d9e408c349c49d3dce9c7631b80c458b09eecb03f6f4666ea190e1fc"
+  },
+  "Sirojuddin Hanip MPd": {
+    "salt": "fdc939da7100a176277c430df4b9869f",
+    "hash": "04407754c83e724c93a377c3eaabd9d95c87e5841f835f09ef1efbeca60cd521"
+  }
+};
+  function hexKeBytes(hex){var a=new Uint8Array(hex.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(hex.substr(i*2,2),16);return a;}
+  function bytesKeHex(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
+  function verifikasiPin(nama,pin){
+    var data=PIN_GURU[nama]; if(!data||!/^[0-9]{6}$/.test(pin)) return Promise.resolve(false);
+    return crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']).then(function(k){
+      return crypto.subtle.deriveBits({name:'PBKDF2',salt:hexKeBytes(data.salt),iterations:120000,hash:'SHA-256'},k,256);
+    }).then(function(bits){return bytesKeHex(bits)===data.hash;}).catch(function(){return false;});
+  }
   var jenisEl = document.getElementById('jenis');
   var statusEl = document.getElementById('status-presensi');
   jenisEl.addEventListener('change', function(){
@@ -419,12 +485,22 @@
       return;
     }
     tombolKirim.disabled = true;
-    tombolKirim.textContent = 'Mengirim…';
+    tombolKirim.textContent = 'Memeriksa PIN…';
     statusKirim.classList.remove('galat');
-    statusKirim.textContent = 'Mengirim presensi, mohon tunggu sebentar…';
+    statusKirim.textContent = 'Memeriksa PIN pribadi, mohon tunggu sebentar…';
+    verifikasiPin(nama, pin).then(function(cocok){
+    if (!cocok){
+      tombolKirim.disabled = false;
+      tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
+      statusKirim.textContent = 'PIN tidak cocok dengan nama guru yang dipilih. Presensi ditolak, periksa PIN pribadi sampeyan nggih.';
+      statusKirim.classList.add('galat');
+      return;
+    }
+    tombolKirim.textContent = 'Mengirim…';
+    statusKirim.textContent = 'PIN cocok. Mengirim presensi, mohon tunggu sebentar…';
     var data = new URLSearchParams();
     data.append('entry.1663407244', nama);
-    data.append('entry.100872807', pin);
+    data.append('entry.100872807', 'TERVERIFIKASI');
     data.append('entry.795161266', statusPresensi);
     data.append('entry.683260661', jenis);
     data.append('entry.1523685790', keterangan);
@@ -445,6 +521,7 @@
       tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
       statusKirim.textContent = 'Presensi belum terkirim, periksa internetnya lalu ketuk KIRIM PRESENSI lagi.';
       statusKirim.classList.add('galat');
+    });
     });
   });
 })();
