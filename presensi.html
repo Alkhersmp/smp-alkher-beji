@@ -71,9 +71,19 @@
   .foto-guru.tampil{display:block}
   .nama-foto{display:none;text-align:center;font-size:16px;font-weight:bold;color:#f3d97b;margin-top:8px}
   .nama-foto.tampil{display:block}
+  .pengingat-pulang{display:none;position:fixed;top:14px;left:14px;right:14px;z-index:50;max-width:560px;margin:0 auto;padding:18px 20px;border-radius:18px;border:2px solid #f3d97b;background:linear-gradient(180deg,#7a4a00,#5c3700);color:#fff7dd;box-shadow:0 18px 44px rgba(0,0,0,.55);text-align:center}
+  .pengingat-pulang.tampil{display:block}
+  .pengingat-pulang .judul{font-size:22px;font-weight:bold;color:#ffffff}
+  .pengingat-pulang .isi{margin-top:8px;font-size:16px;line-height:1.65}
+  .pengingat-pulang button{margin-top:14px;padding:11px 22px;border-radius:999px;border:1.5px solid #f3d97b;background:transparent;color:#f3d97b;font-family:inherit;font-size:16px;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
+  <div class="pengingat-pulang" id="pengingat-pulang" role="alert">
+    <p class="judul">⏰ Anda belum check lock pulang</p>
+    <p class="isi" id="pengingat-pulang-isi"></p>
+    <button type="button" id="pengingat-pulang-tutup">Tutup</button>
+  </div>
   <main class="card">
     <!-- Layar 1: sampul -->
     <section id="layar-awal" class="layar aktif">
@@ -86,6 +96,7 @@
       <p class="jam">Jam masuk 10.50 &nbsp;—&nbsp; Jam pulang 13.00</p>
       <button class="tombol" id="tombol-mulai" type="button">📷 &nbsp;ISI PRESENSI GURU</button>
       <p class="catatan">Ketuk tombol di atas, izinkan kamera, lalu arahkan ke barcode/QR presensi di kantor. Presensi hanya bisa diisi setelah barcode kantor terdeteksi.</p>
+      <p class="catatan">⏰ Bila sudah presensi masuk tapi belum check lock pulang, pengingat “Anda belum check lock pulang” muncul pukul 13.15 WIB. Agar notifikasi HP muncul, izinkan notifikasi dan biarkan halaman ini tetap terbuka nggih.</p>
     </section>
 
     <!-- Layar 2: pemindai barcode/QR -->
@@ -440,6 +451,75 @@
   function simpanKunciPulang(nama){
     try { localStorage.setItem(kunciPulangKey(nama), jamJakarta().teks); } catch(e){}
   }
+  function masukKey(nama){ return 'presensi-masuk:' + tanggalJakarta() + ':' + nama; }
+  function simpanMasuk(nama){
+    try {
+      localStorage.setItem(masukKey(nama), jamJakarta().teks);
+      localStorage.setItem('presensi-masuk-terakhir:' + tanggalJakarta(), nama);
+    } catch(e){}
+  }
+  function namaMasukHariIni(){
+    try { return localStorage.getItem('presensi-masuk-terakhir:' + tanggalJakarta()) || ''; } catch(e){ return ''; }
+  }
+  function jamMasukTercatat(nama){
+    if (!nama) return '';
+    try { return localStorage.getItem(masukKey(nama)) || ''; } catch(e){ return ''; }
+  }
+  var pengingatDitutupSesi = false;
+  function sembunyikanPengingatPulang(){
+    document.getElementById('pengingat-pulang').classList.remove('tampil');
+  }
+  function periksaPengingatPulang(){
+    var nama = namaMasukHariIni();
+    if (!nama || !jamMasukTercatat(nama) || jamPulangTerkunci(nama)){
+      sembunyikanPengingatPulang();
+      return;
+    }
+    var masuk = jamMasukTercatat(nama).split('.');
+    var masukTotal = parseInt(masuk[0], 10) * 60 + parseInt(masuk[1], 10);
+    var target = 13 * 60 + 15;
+    if (masukTotal > target) target = masukTotal + 15;
+    if (jamJakarta().total < target){
+      sembunyikanPengingatPulang();
+      return;
+    }
+    if (!pengingatDitutupSesi){
+      document.getElementById('pengingat-pulang-isi').textContent =
+        nama + ', Anda sudah presensi masuk hari ini pukul ' + jamMasukTercatat(nama) +
+        ' WIB, tetapi Anda belum check lock pulang. Silakan scan barcode kantor dan isi presensi pulang nggih.';
+      document.getElementById('pengingat-pulang').classList.add('tampil');
+    }
+    var kunciNotif = 'pengingat-pulang-terkirim:' + tanggalJakarta() + ':' + nama;
+    var sudahNotif = false;
+    try { sudahNotif = !!localStorage.getItem(kunciNotif); } catch(e){}
+    if (!sudahNotif){
+      try { localStorage.setItem(kunciNotif, jamJakarta().teks); } catch(e){}
+      if ('Notification' in window && Notification.permission === 'granted'){
+        try {
+          var notif = new Notification('⏰ Anda belum check lock pulang', {
+            body: nama + ', Anda sudah presensi masuk hari ini tetapi belum check lock pulang. Silakan scan barcode kantor dan isi presensi pulang nggih.',
+            icon: 'logo-sekolah.jpeg',
+            tag: 'pengingat-check-lock-pulang'
+          });
+          notif.onclick = function(){ window.focus(); notif.close(); };
+        } catch(e){}
+      }
+    }
+  }
+  function mintaIzinNotifikasi(){
+    if ('Notification' in window && Notification.permission === 'default'){
+      try {
+        var janji = Notification.requestPermission();
+        if (janji && janji.catch) janji.catch(function(){});
+      } catch(e){}
+    }
+  }
+  document.getElementById('pengingat-pulang-tutup').addEventListener('click', function(){
+    pengingatDitutupSesi = true;
+    sembunyikanPengingatPulang();
+  });
+  periksaPengingatPulang();
+  setInterval(periksaPengingatPulang, 20000);
   function perbaruiKunciPulang(){
     var tombolKirim = document.getElementById('tombol-kirim');
     var statusKirim = document.getElementById('status-kirim');
@@ -495,6 +575,9 @@
       isi = 'Presensi sakit ' + nama + ' sudah tercatat pukul ' + waktu.teks + ' WIB. Istirahat yang cukup nggih, jangan dipaksakan.';
       motivasi = '🌟 Tetap semangat, Bapak/Ibu Guru. Kesehatan adalah amanah, semoga segera pulih dan bisa kembali mengajar dengan badan yang segar dan hati yang gembira.';
       doa = '🤲 Ya Allah, Tuhan Pemelihara manusia, hilangkanlah penyakit Bapak/Ibu Guru, sembuhkanlah beliau, Engkaulah Maha Penyembuh, tidak ada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan rasa sakit. Aamiin.';
+    }
+    if (jenis === 'Masuk' && waktu.total <= 13*60+15){
+      isi += ' Bila belum check lock pulang, pengingat “Anda belum check lock pulang” akan muncul pukul 13.15 WIB nggih.';
     }
     var notifFoto = document.getElementById('notif-foto');
     var url = urlFoto(nama);
@@ -554,7 +637,8 @@
       headers:{'Content-Type':'application/x-www-form-urlencoded'},
       body:data.toString()
     }).then(function(){
-      if (jenis === 'Pulang') simpanKunciPulang(nama);
+      if (jenis === 'Masuk'){ simpanMasuk(nama); mintaIzinNotifikasi(); }
+      if (jenis === 'Pulang'){ simpanKunciPulang(nama); sembunyikanPengingatPulang(); }
       tombolKirim.disabled = false;
       tombolKirim.innerHTML = '📋 &nbsp;KIRIM PRESENSI';
       statusKirim.textContent = '';
